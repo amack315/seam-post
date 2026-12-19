@@ -1,0 +1,40 @@
+[project]
+name = "seam"
+version = "0.1.0"
+description = "SEAM: Sparse Edge, Associative Memory-based transformer -- every weight an edge between named features, sparse associative attention"
+requires-python = ">=3.10"
+# Training needs NVIDIA GPUs with the CUDA toolkit (nvcc) installed: the CUDA
+# extensions under seam/kernels/cuda are compiled on first use through
+# torch.utils.cpp_extension (which uses ninja), and Triton kernels are
+# compiled by triton. The models were trained with torch 2.14 / CUDA 13 on
+# B200 GPUs.
+dependencies = [
+    "torch",             # tested with 2.14 (training) and 2.16 (CPU tests)
+    "triton",
+    "numpy",
+    "ninja",
+    "tiktoken",          # tokenizers (train/tokenizers.py): GPT-2, tinypython_2k
+    "huggingface_hub",   # downloading datasets and checkpoints
+]
+
+[project.optional-dependencies]
+# data preparation (train/data.py, train/data_parallel.py):
+# pip install -e '.[data]'
+data = ["pyarrow", "datasets"]
+# fitting a new tokenizer (python -m train.tokenizers fit); not needed for
+# the released models
+fit = ["tokenizers>=0.19"]
+# Weights & Biases logging (train.train --wandb, baselines.wsparse
+# --wandb-project); off unless asked for
+wandb = ["wandb"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["seam", "seam.kernels", "seam.reference", "train", "baselines"]
+
+[tool.setuptools.package-data]
+"seam.kernels" = ["cuda/*.cu", "cuda/*.cuh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+filterwarnings = ["ignore::UserWarning"]

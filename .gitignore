@@ -1,0 +1,13 @@
+data/
+out/
+*.log
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+wandb/
+.torch_ext_build*/
+# downloads of train/eval_ckpt.py --repo
+hf_ckpts/
+# local editor / agent state
+.claude/
